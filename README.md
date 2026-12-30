@@ -1,6 +1,6 @@
 # ![Logo](docs/leaf.svg) MongoDB README
 
-Welcome to MongoDB!
+native schema-discovery operator MongoDB!
 
 A hypothetical aggregation stage:
 ```js
