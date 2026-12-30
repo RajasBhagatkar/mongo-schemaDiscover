@@ -2,78 +2,69 @@
 
 Welcome to MongoDB!
 
-## Components
-
-- `mongod` - The database server.
-- `mongos` - Sharding router.
-
-## Download MongoDB
-
-- https://www.mongodb.com/try/download/community
-- Using homebrew `brew tap mongodb/brew`
-- Using docker image `docker pull mongodb/mongodb-community-server`
-
-## Download the MongoDB Shell
-
-- https://www.mongodb.com/try/download/shell
-- Using homebrew `brew install mongosh`
-
-## Building
-
-See [Building MongoDB](docs/building.md).
-
-## Running
-
-For command line options invoke:
-
-```bash
-$ ./mongod --help
+A hypothetical aggregation stage:
+```js
+db.users.aggregate([
+  {
+    $schemaDiscover: {
+      includeTypes: true,
+      includeNested: true
+    }
+  }
+]);
 ```
 
-To run a single server database:
-
-```bash
-$ sudo mkdir -p /data/db
-$ ./mongod
-$
-$ # The mongosh shell connects to localhost and test database by default:
-$ ./mongosh
-test> help
+Expected output:
+```json
+{
+  "fields": [
+    {
+      "name": "name",
+      "types": ["string"],
+      "presentIn": 100
+    },
+    {
+      "name": "age",
+      "types": ["int", "double"],
+      "presentIn": 75
+    },
+    {
+      "name": "profession",
+      "types": ["string"],
+      "presentIn": 20
+    }
+  ]
+}
 ```
 
-## Installing Compass
+2. What problem would it solve?
+We should define the requirements carefully.
+Requirement	Expected behaviour
+Dynamic fields	Discover all observed fields
+Data types	Identify BSON types
+Optional fields	Calculate field presence
+Multiple types	Report all observed types
+Nested documents	Discover nested fields
+Arrays	Identify array and element types
+Empty collection	Return an empty schema
+Sampling	Ideally support sampling or full scan
+One particularly important decision: should it inspect every document or sample documents?
 
-You can install compass using the `install_compass` script packaged with MongoDB:
 
-```bash
-$ ./install_compass
-```
+For a collection containing 100 million documents, scanning everything just to discover field names could be expensive.
 
-This will download the appropriate MongoDB Compass package for your platform and install it.
+I would propose supporting both:
+- mode: "sample" for quick schema discovery.
+- mode: "full" for complete field discovery.
 
-## Drivers
+3. Where should we implement it?
+There are three possible approaches:
+Approach	Description
+Aggregation stage	Native MongoDB pipeline functionality
+Database command	Dedicated schema discovery command
+Shell helper	Convenience API implemented using existing aggregation functionality
 
-Client drivers for most programming languages are available at
-https://docs.mongodb.com/manual/applications/drivers/.
 
-## Bug Reports
-
-See https://github.com/mongodb/mongo/wiki/Submit-Bug-Reports.
-
-## Packaging
-
-Packages are created dynamically by the [buildscripts/packager.py](buildscripts/packager.py) script.
-This will generate RPM and Debian packages.
-
-## Learn MongoDB
-
-- Documentation - https://docs.mongodb.com/manual/
-- Developer Center - https://www.mongodb.com/developer/
-- MongoDB University - https://learn.mongodb.com
-
-## Cloud Hosted MongoDB
-
-https://www.mongodb.com/cloud/atlas
 
 ## Forums
 
